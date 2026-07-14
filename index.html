@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RetroFire Pro - Ultimate LoL Classic Database</title>
+    <style>
+        :root {
+            --bg-dark: #02060c;
+            --bg-card: #091428;
+            --bg-item: #121e31;
+            --accent-gold: #c89b3c;
+            --accent-blue: #00d2ff;
+            --accent-teal: #00a896;
+            --text-main: #f0f2f5;
+            --text-muted: #8fa3b0;
+            --border: #1e2836;
+            --green: #24ef95;
+            --red: #ff4b5c;
+            --blue-mastery: #1d4ed8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(180deg, #091428 0%, #02060c 100%);
+            border-bottom: 3px solid var(--accent-gold);
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--accent-gold);
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 12px rgba(200, 155, 60, 0.5);
+        }
+
+        header p {
+            color: var(--accent-blue);
+            margin: 5px 0 0;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Selector */
+        .sidebar {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            height: 850px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h3 {
+            border-bottom: 2px solid var(--accent-gold);
+            padding-bottom: 12px;
+            margin-top: 0;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+        }
+
+        .champ-list {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 5px;
+        }
+
+        .champ-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .champ-list::-webkit-scrollbar-thumb {
+            background: var(--accent-gold);
+            border-radius: 4px;
+        }
+
+        .champ-btn {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            background: #0f1e33;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            text-align: left;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .champ-btn span {
+            position: relative;
+            z-index: 1;
+            text-shadow: 1px 1px 3px #000;
+        }
+
+        .champ-btn.active {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 8px rgba(200, 155, 60, 0.4);
+        }
+
+        /* Build Area */
+        .build-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.7);
+        }
+
+        /* Ajuste de Splash Art Horizontal */
+        .build-splash-header {
+            height: 320px;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 35px;
+            border-bottom: 4px solid var(--accent-gold);
+            transition: background-image 0.5s ease-in-out, background-position 0.5s ease-in-out;
+        }
+
+        .build-splash-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0; top: 0;
+            background: linear-gradient(to top, rgba(2,6,12,1) 0%, rgba(2,6,12,0.4) 60%, rgba(2,6,12,0) 100%);
+            z-index: 1;
+        }
+
+        .build-title {
+            position: relative;
+            z-index: 2;
+        }
+
+        .build-title h2 {
+            margin: 0;
+            font-size: 2.8rem;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 8px #000;
+        }
+
+        /* Selector de Builds */
+        .build-selector {
+            display: flex;
+            background: #060f1c;
+            border-bottom: 2px solid var(--border);
+            padding: 10px 30px;
+            gap: 15px;
+        }
+
+        .build-tab {
+            background: #121e31;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .build-tab:hover, .build-tab.active {
+            background: var(--accent-gold);
+            color: var(--bg-dark);
+            border-color: var(--accent-gold);
+        }
+
+        .build-content-inner {
+            padding: 30px;
+        }
+
+        /* Items Grid */
+        .section-title {
+            color: var(--accent-gold);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .item-category-title {
+            font-size: 1.05rem;
+            color: #00d2ff;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .item-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #060f1c;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .item-card {
+            width: 90px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .item-icon {
+            width: 56px;
+            height: 56px;
+            border: 2px solid var(--accent-gold);
+            border-radius: 4px;
+            background-color: #000;
+            object-fit: cover;
+            margin-bottom: 5px;
+        }
+
+        /* Runes Section */
+        .runes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .rune-card {
+            background: #0b1a2e;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rune-img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .rune-details h5 {
+            margin: 0;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+
+        .rune-details p {
+            margin: 3px 0 0 0;
+            font-size: 0.8rem;
+            color: var(--accent-blue);
+        }
+
+        /* DISEÑO DE MAESTRÍAS AL ESTILO REDDIT (6x4 GRID) */
+        .mastery-trees {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .mastery-trees {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mastery-tree {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Fondos temáticos degradados simulando el cliente de 2013 */
+        .mastery-tree.offense {
+            background: linear-gradient(180deg, rgba(30, 5, 5, 0.95) 0%, rgba(10, 2, 2, 0.98) 100%), radial-gradient(circle, rgba(120,20,20,0.3) 0%, rgba(0,0,0,0) 70%);
+            border-color: rgba(255, 75, 92, 0.3);
+        }
+        .mastery-tree.defense {
+            background: linear-gradient(180deg, rgba(5, 15, 35, 0.95) 0%, rgba(2, 5, 15, 0.98) 100%), radial-gradient(circle, rgba(20,50,120,0.3) 0%, rgba(0,0,0,0) 70%);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .mastery-tree.utility {
+            background: linear-gradient(180deg, rgba(5, 30, 15, 0.95) 0%, rgba(2, 10, 5, 0.98) 100%), radial-gradient(circle, rgba(20,120,50,0.3) 0%, rgba(0,0,0,0) 70%);
+            border-color: rgba(36, 239, 149, 0.3);
+        }
+
+        .mastery-tree h4 {
+            margin: 0 0 5px 0;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px #000;
+        }
+
+        .mastery-tree.offense h4 { color: var(--red); }
+        .mastery-tree.defense h4 { color: #5aa1ff; }
+        .mastery-tree.utility h4 { color: var(--green); }
+
+        .mastery-points {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px #000;
+        }
+
+        /* La cuadrícula de 6 filas y 4 columnas (24 espacios idénticos a la imagen) */
+        .mastery-grid-6x4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(6, 50px);
+            gap: 12px 10px;
+            justify-items: center;
+            align-items: center;
+        }
+
+        .mastery-node-classic {
+            width: 42px;
+            height: 42px;
+            border-radius: 4px;
+            border: 2px solid #222;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            filter: grayscale(100%);
+            opacity: 0.25;
+            box-shadow: inset 0 0 5px #000;
+            transition: all 0.3s ease;
+        }
+
+        /* Espacio muerto para replicar exactamente el layout de Riot */
+        .mastery-node-classic.empty-slot {
+            border: none;
+            background: none;
+            box-shadow: none;
+            opacity: 0 !important;
+            pointer-events: none;
+        }
+
+        .mastery-node-classic.active {
+            filter: none;
+            opacity: 1;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 8px var(--accent-gold);
+        }
+
+        .mastery-node-classic .points-badge {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: #070d19;
+            color: var(--green);
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 1px 4px;
+            border: 1px solid var(--accent-gold);
+            border-radius: 3px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .mastery-node-classic.active.maxed .points-badge {
+            color: var(--accent-gold);
+        }
+
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 650px) {
+            .pros-cons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pro-box { border-left: 4px solid var(--green); background: #0b1a2e; padding: 15px; border-radius: 4px;}
+        .con-box { border-left: 4px solid var(--red); background: #0b1a2e; padding: 15px; border-radius: 4px;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>RetroFire Pro</h1>
+        <p>Base de Datos Interactiva - League of Legends Classic (Temporada 3)</p>
+    </header>
+
+    <div class="container">
+        <!-- Roster Lateral de Campeones -->
+        <div class="sidebar">
+            <h3>Campeones Clásicos</h3>
+            <div class="champ-list" id="champ-list-container">
+                <!-- Se inyectan con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Panel de Guía Principal -->
+        <div class="build-card">
+            <!-- Splash Art Horizontal Enmarcado -->
+            <div class="build-splash-header" id="build-header-bg">
+                <div class="build-title">
+                    <h2 id="champ-display-name">Selecciona un Campeón</h2>
+                    <span id="champ-display-title">Guía táctica triple de la Season 3</span>
+                </div>
+            </div>
+
+            <!-- Selectores de Build (Pestañas) -->
+            <div class="build-selector" id="build-tabs-container">
+                <!-- Se inyectan con JavaScript -->
+            </div>
+
+            <div class="build-content-inner" id="build-details-area">
+                <!-- Se inyecta de forma dinámica -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wiki = "https://leagueoflegends.fandom.com/wiki/Special:FilePath/";
+
+        // LISTA DE CAMPEONES CON SPLASH ARTS HORIZONTALES COMPLETOS Y CALIBRACIÓN DE ENCUADRE (background-position)
+        const allChampions = [
+            { id: "yi", name: "Master Yi", splash: "Master_Yi_OriginalSplash.jpg", align: "center 25%" },
+            { id: "kassadin", name: "Kassadin", splash: "Kassadin_OriginalSplash.jpg", align: "center 20%" },
+            { id: "jax", name: "Jax", splash: "Jax_OriginalSplash.jpg", align: "center 15%" },
+            { id: "blitzcrank", name: "Blitzcrank", splash: "Blitzcrank_OriginalSplash.jpg", align: "center 20%" },
+            { id: "katarina", name: "Katarina", splash: "Katarina_OriginalSplash.jpg", align: "center 25%" },
+            { id: "ryze", name: "Ryze", splash: "Ryze_OriginalSplash.jpg", align: "center 30%" },
+            // Próximas incorporaciones
+            { id: "alistar", name: "Alistar", splash: "Alistar_OriginalSplash.jpg", align: "center 15%", placeholder: true },
+            { id: "amumu", name: "Amumu", splash: "Amumu_OriginalSplash.jpg", align: "center 20%", placeholder: true },
+            { id: "annie", name: "Annie", splash: "Annie_OriginalSplash.jpg", align: "center 25%", placeholder: true },
+            { id: "garen", name: "Garen", splash: "Garen_OriginalSplash.jpg", align: "center 20%", placeholder: true },
+            { id: "shaco", name: "Shaco", splash: "Shaco_OriginalSplash.jpg", align: "center 25%", placeholder: true }
+        ];
+
+        // ESTRUCTURA DE MAPEO DE LAS CUADRÍCULAS 6x4 DE MAESTRÍAS (Idéntico al árbol de S3/S4)
+        // Cada array representa las 24 celdas de izquierda a derecha, de arriba a abajo.
+        const offenseLayout = [
+            { id: "o1", name: "Sorcery", icon: "Sorcery_mastery.png", max: 4 },
+            { id: "o2", name: "Fury", icon: "Fury_mastery.png", max: 4 },
+            null,
+            null,
+            
+            { id: "o3", name: "Expose Weakness", icon: "Expose_Weakness_mastery.png", max: 1 },
+            { id: "o4", name: "Mental Force", icon: "Mental_Force_mastery.png", max: 3 },
+            { id: "o5", name: "Brute Force", icon: "Brute_Force_mastery.png", max: 3 },
+            null,
+            
+            { id: "o6", name: "Spell Weaving", icon: "Spell_Weaving_mastery.png", max: 1 },
+            { id: "o7", name: "Martial Mastery", icon: "Martial_Mastery_mastery.png", max: 1 },
+            { id: "o8", name: "Arcane Mastery", icon: "Arcane_Mastery_mastery.png", max: 1 },
+            { id: "o9", name: "Executioner", icon: "Executioner_mastery.png", max: 3 },
+            
+            { id: "o10", name: "Blade Weaving", icon: "Blade_Weaving_mastery.png", max: 1 },
+            { id: "o11", name: "Archmage", icon: "Archmage_mastery.png", max: 3 },
+            { id: "o12", name: "Warlord", icon: "Warlord_mastery.png", max: 3 },
+            null,
+            
+            { id: "o13", name: "Devastating Strikes", icon: "Devastating_Strikes_mastery.png", max: 3 },
+            null,
+            null,
+            { id: "o14", name: "Frenzy", icon: "Frenzy_mastery.png", max: 1 },
+            
+            null,
+            { id: "o15", name: "Havoc", icon: "Havoc_mastery.png", max: 1 },
+            null,
+            null
+        ];
+
+        const defenseLayout = [
+            { id: "d1", name: "Block", icon: "Block_mastery.png", max: 2 },
+            { id: "d2", name: "Recovery", icon: "Recovery_mastery.png", max: 2 },
+            null,
+            null,
+            
+            { id: "d3", name: "Unyielding", icon: "Unyielding_mastery.png", max: 2 },
+            { id: "d4", name: "Tough Skin", icon: "Tough_Skin_mastery.png", max: 2 },
+            null,
+            null,
+            
+            { id: "d5", name: "Veteran Scars", icon: "Veteran_Scars_mastery.png", max: 3 },
+            { id: "d6", name: "Juggernaut", icon: "Juggernaut_mastery.png", max: 1 },
+            null,
+            null,
+            
+            { id: "d7", name: "Hardiness", icon: "Hardiness_mastery.png", max: 3 },
+            { id: "d8", name: "Resistance", icon: "Resistance_mastery.png", max: 3 },
+            null,
+            null,
+            
+            { id: "d9", name: "Evasive", icon: "Evasive_mastery.png", max: 1 },
+            null,
+            null,
+            null,
+            
+            null,
+            { id: "d10", name: "Legendary Guardian", icon: "Legendary_Guardian_mastery.png", max: 1 },
+            null,
+            null
+        ];
+
+        const utilityLayout = [
+            { id: "u1", name: "Phasewalker", icon: "Phasewalker_mastery.png", max: 1 },
+            { id: "u2", name: "Fleet of Foot", icon: "Fleet_of_Foot_mastery.png", max: 3 },
+            null,
+            null,
+            
+            { id: "u3", name: "Meditation", icon: "Meditation_mastery.png", max: 3 },
+            { id: "u4", name: "Scout", icon: "Scout_mastery.png", max: 1 },
+            null,
+            null,
+            
+            { id: "u5", name: "Summoner's Insight", icon: "Summoner's_Insight_mastery.png", max: 3 },
+            { id: "u6", name: "Strength of Spirit", icon: "Strength_of_Spirit_mastery.png", max: 1 },
+            null,
+            null,
+            
+            { id: "u7", name: "Greed", icon: "Greed_mastery.png", max: 3 },
+            { id: "u8", name: "Runic Affinity", icon: "Runic_Affinity_mastery.png", max: 1 },
+            null,
+            null,
+            
+            { id: "u9", name: "Wealth", icon: "Wealth_mastery.png", max: 1 },
+            null,
+            null,
+            null,
+            
+            null,
+            { id: "u10", name: "Wanderer", icon: "Wanderer_mastery.png", max: 1 },
+            null,
+            null
+        ];
+
+        // BASE DE DATOS DE BUILDS TRIPLES
+        const buildDatabase = {
+            yi: [
+                {
+                    name: "Build 1: AP Mid One-Shot",
+                    pros: ["Daño burst en área absurdo.", "Inmortalidad momentánea con meditar.", "Reseteo total de habilidades."],
+                    cons: ["Vulnerable a control de masas pesado.", "Fase de líneas difícil."],
+                    items: {
+                        start: [{file:"Doran's_Ring_item.png", name:"Anillo Doran"}, {file:"Health_Potion_item.png", name:"Pociones x2"}],
+                        core: [{file:"Deathfire_Grasp_item.png", name:"Garra de la Muerte (DFG)"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}, {file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}],
+                        situational: [{file:"Lich_Bane_item.png", name:"Perlición"}, {file:"Zhonya's_Hourglass_item.png", name:"Zhonya"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura Plana", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: AP por nivel", file: "Glyph_of_Scaling_Ability_Power.png" },
+                        quint: { qty: 3, name: "Quintas: AP Plano", file: "Quintessence_of_Ability_Power.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 0, utility: 9 },
+                        active: { o1: 4, o2: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 2, u1: 1, u2: 3, u3: 3, u5: 2 }
+                    },
+                    tactics: "Usa la activa de la DFG para amplificar tu daño. Lánzate con tu Q hacia objetivos blandos y asegúrate de reiniciar tus habilidades al conseguir la baja."
+                },
+                {
+                    name: "Build 2: Dunkmaster AD Carry",
+                    pros: ["Excelente duelista 1v1.", "Destrucción de tanques y objetivos.", "Velocidad extrema."],
+                    cons: ["Requiere melee continuo.", "Baja resistencia."],
+                    items: {
+                        start: [{file:"Doran's_Blade_item.png", name:"Espada Doran"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Wriggle's_Lantern_item.png", name:"Farol de Wriggle"}, {file:"Berserker's_Greaves_item.png", name:"Grebas Berserker"}, {file:"Youmuu's_Ghostblade_item.png", name:"Filo Fantasma de Youmuu"}],
+                        situational: [{file:"The_Bloodthirster_item.png", name:"La Sanguinaria"}, {file:"Infinity_Edge_item_old4.png", name:"Filo Infinito"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Daño de Ataque", file: "Mark_of_Desolation.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura Plana", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: Resistencia Mágica", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Velocidad de Ataque", file: "Quintessence_of_Swiftness.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o2: 4, o5: 3, o7: 1, o9: 3, o10: 1, o12: 3, o13: 3, o14: 1, o15: 2, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Activa la Youmuu y tu R para ganar velocidad de ataque absurda. Prioriza campeones con poco control de masas para asegurar tus resets en peleas."
+                },
+                {
+                    name: "Build 3: Atmog's Off-Tank",
+                    pros: ["Extremadamente tanque.", "Daño sostenido decente.", "Excelente iniciador."],
+                    cons: ["Poco daño burst.", "Muy dependiente del escalado de oro."],
+                    items: {
+                        start: [{file:"Regrowth_Pendant_item.png", name:"Colgante de Recrecimiento"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Warmog's_Armor_item.png", name:"Armadura de Warmog"}, {file:"Atma's_Impaler_item.png", name:"Empalador de Atma"}, {file:"Ninja_Tabi_item.png", name:"Tabi de Ninja"}],
+                        situational: [{file:"Frozen_Mallet_item.png", name:"Mazo Helado"}, {file:"Maw_of_Malmortius_item.png", name:"Fauces de Malmortius"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Daño de Ataque", file: "Mark_of_Desolation.png" },
+                        seal: { qty: 9, name: "Sellos: Vida por nivel", file: "Seal_of_Vitality.png" },
+                        glyph: { qty: 9, name: "Glifos: RM plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Armadura Plana", file: "Quintessence_of_Defense.png" }
+                    },
+                    masteries: {
+                        points: { offense: 9, defense: 21, utility: 0 },
+                        active: { o2: 4, o5: 3, o7: 1, o9: 1, d1: 2, d2: 2, d3: 2, d4: 2, d5: 3, d6: 1, d7: 3, d8: 3, d9: 1, d10: 2 }
+                    },
+                    tactics: "Tu daño escala directamente con tu salud máxima gracias al Empalador de Atma. Sé la primera línea del equipo e inicia peleas sin miedo."
+                }
+            ],
+            kassadin: [
+                {
+                    name: "Build 1: Riftwalk Assassin",
+                    pros: ["Asesinato instantáneo.", "Movilidad inigualable.", "Silencio de 2.5s."],
+                    cons: ["Fase de líneas pre-6 terrible.", "Consumo de maná masivo."],
+                    items: {
+                        start: [{file:"Boots_of_Speed_item.png", name:"Botas de Velocidad"}, {file:"Health_Potion_item.png", name:"Pociones x3"}],
+                        core: [{file:"Rod_of_Ages_item.png", name:"Vara de las Edades"}, {file:"Seraph's_Embrace_item_old.png", name:"Abrazo del Serafín"}, {file:"Deathfire_Grasp_item.png", name:"DFG"}],
+                        situational: [{file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}, {file:"Zhonya's_Hourglass_item.png", name:"Zhonya"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: RM Plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: AP Plano", file: "Quintessence_of_Ability_Power.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 6, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Rotas por las líneas laterales en cuanto consigas el nivel 6. Tu silencio anulará por completo cualquier respuesta del enemigo."
+                },
+                {
+                    name: "Build 2: Anti-Mage Mana Tank",
+                    pros: ["Altamente resistente a AP.", "Fuerte utilidad en TF.", "Escudo pasivo enorme."],
+                    cons: ["Daño burst moderado.", "Inútil ante composiciones AD pesadas."],
+                    items: {
+                        start: [{file:"Doran's_Ring_item.png", name:"Anillo Doran"}, {file:"Health_Potion_item.png", name:"Pociones x2"}],
+                        core: [{file:"Abyssal_Scepter_item.png", name:"Cetro Abisal"}, {file:"Frozen_Heart_item.png", name:"Corazón de Hielo"}, {file:"Mercury's_Treads_item.png", name:"Botas de Mercurio"}],
+                        situational: [{file:"Iceborn_Gauntlet_item.png", name:"Guantelete de Hielo"}, {file:"Banshee's_Veil_item.png", name:"Velo de la Banshee"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Vida plana", file: "Seal_of_Vitality.png" },
+                        glyph: { qty: 9, name: "Glifos: RM plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: RM plana", file: "Quintessence_of_Warding.png" }
+                    },
+                    masteries: {
+                        points: { offense: 0, defense: 21, utility: 9 },
+                        active: { d1: 2, d2: 2, d3: 2, d4: 2, d5: 3, d6: 1, d7: 3, d8: 3, d9: 1, d10: 2, u2: 3, u3: 3, u5: 3 }
+                    },
+                    tactics: "Usa tu movilidad para absorber habilidades de control y silenciar a los magos principales de las peleas."
+                },
+                {
+                    name: "Build 3: Lich Bane Splitpusher",
+                    pros: ["Destrucción ultra rápida de torretas.", "Excelente 1v1.", "Escapes limpios."],
+                    cons: ["Entrada tardía a peleas de equipo.", "Baja resistencia inicial."],
+                    items: {
+                        start: [{file:"Doran's_Ring_item.png", name:"Anillo Doran"}, {file:"Health_Potion_item.png", name:"Pociones"}],
+                        core: [{file:"Lich_Bane_item.png", name:"Perlición"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}, {file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}],
+                        situational: [{file:"Void_Staff_item.png", name:"Bastón del Vacío"}, {file:"Zhonya's_Hourglass_item.png", name:"Zhonya"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: AP Plano", file: "Glyph_of_Ability_Power.png" },
+                        quint: { qty: 3, name: "Quintas: Vel. de Movimiento", file: "Quintessence_of_Swiftness.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 0, utility: 9 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 6, u2: 3, u3: 3, u5: 3 }
+                    },
+                    tactics: "Fuerza el empuje dividido. Al activar la W, infligirás un daño devastador a las estructuras enemigas."
+                }
+            ],
+            jax: [
+                {
+                    name: "Build 1: Hybrid Duelist (Gunblade)",
+                    pros: ["Duelos perfectos.", "Sustento insano.", "Daño mixto difícil de buildear."],
+                    cons: ["Muy costoso.", "Fase de líneas débil pre-6."],
+                    items: {
+                        start: [{file:"Doran's_Shield_item.png", name:"Escudo Doran"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Trinity_Force_item.png", name:"Fuerza de la Trinidad"}, {file:"Hextech_Gunblade_item_HD_old.png", name:"Sablepistola Hextech"}, {file:"Ninja_Tabi_item.png", name:"Tabi de Ninja"}],
+                        situational: [{file:"Guardian_Angel_item.png", name:"Ángel Guardián"}, {file:"Randuin's_Omen_item_old2.png", name:"Presagio de Randuin"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Híbrida", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura plana", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: RM plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Velocidad Ataque", file: "Quintessence_of_Swiftness.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o2: 4, o5: 3, o7: 1, o9: 3, o10: 1, o12: 3, o13: 3, o14: 1, o15: 2, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Farma pacientemente. Con la Trinidad y el Sablepistola serás imparable en cualquier pelea 1v2."
+                },
+                {
+                    name: "Build 2: Blade of the Ruined King Hypercarry",
+                    pros: ["Destrucción de tanques y colosos.", "Excelente persecución con la activa de la HoRK.", "Velocidad de empuje brutal."],
+                    cons: ["Más vulnerable a daño mágico burst.", "Menor sustento de vida inicial."],
+                    items: {
+                        start: [{file:"Doran's_Blade_item.png", name:"Espada Doran"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Blade_of_the_Ruined_King_item.png", name:"Rey Arruinado"}, {file:"Trinity_Force_item.png", name:"Trinidad"}, {file:"Mercury's_Treads_item.png", name:"Botas Mercurio"}],
+                        situational: [{file:"Banshee's_Veil_item.png", name:"Velo de la Banshee"}, {file:"Sunfire_Cape_item.png", name:"Capa de Fuego Solar"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Daño de Ataque", file: "Mark_of_Desolation.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: RM por nivel", file: "Glyph_of_Scaling_Shielding.png" },
+                        quint: { qty: 3, name: "Quintas: Robo de Vida", file: "Quintessence_of_Vigor.png" }
+                    },
+                    masteries: {
+                        points: { offense: 19, defense: 11, utility: 0 },
+                        active: { o2: 4, o5: 3, o7: 1, o9: 3, o10: 1, o12: 3, o13: 3, o14: 1, d1: 2, d2: 2, d3: 2, d5: 3, d6: 2 }
+                    },
+                    tactics: "Usa la activa de la espada de inmediato en trades de largo recorrido para que el enemigo no logre escapar."
+                },
+                {
+                    name: "Build 3: AP Burst (Jax-in-a-Box)",
+                    pros: ["Trades súper rápidos (Q-W-R).", "Sorpresa garantizada.", "Escala defensas mágicas con la R."],
+                    cons: ["Poco útil en peleas largas.", "Muy frágil si no inicia con ventaja."],
+                    items: {
+                        start: [{file:"Doran's_Ring_item.png", name:"Anillo Doran"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Lich_Bane_item.png", name:"Perlición"}, {file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}],
+                        situational: [{file:"Nashor's_Tooth_item_old.png", name:"Diente de Nashor"}, {file:"Zhonya's_Hourglass_item.png", name:"Zhonya"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: AP por nivel", file: "Glyph_of_Scaling_Ability_Power.png" },
+                        quint: { qty: 3, name: "Quintas: AP Plano", file: "Quintessence_of_Ability_Power.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 6, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Tu daño escala de golpe en trades de 1 segundo. Entra, haz tu combo (Q-W) y activa tu E para retirarte seguro."
+                }
+            ],
+            blitzcrank: [
+                {
+                    name: "Build 1: Support GP10 Clásico",
+                    pros: ["Ganancia de oro pasivo tremendo.", "Visión garantizada para cazadas.", "Shurelya activa excelente."],
+                    cons: ["Frágil al inicio.", "No aporta curaciones a tu ADC."],
+                    items: {
+                        start: [{file:"Philosopher's_Stone_item.png", name:"Piedra Filosofal"}, {file:"Stealth_Ward_item.png", name:"Guardián"}, {file:"Health_Potion_item.png", name:"Pociones"}],
+                        core: [{file:"Ruby_Sightstone_item.png", name:"Piedra de Rubí"}, {file:"Shurelya's_Reverie_item.png", name:"Ensueño de Shurelya"}, {file:"Mercury's_Treads_item.png", name:"Botas Mercurio"}],
+                        situational: [{file:"Aegis_of_the_Legion_item_old2_HD.png", name:"Égida de la Legión"}, {file:"Frozen_Heart_item.png", name:"Corazón de Hielo"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Armadura Plana", file: "Mark_of_Malice.png" },
+                        seal: { qty: 9, name: "Sellos: Vida Plana", file: "Seal_of_Vitality.png" },
+                        glyph: { qty: 9, name: "Glifos: RM plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Oro Pasivo (+3/10s)", file: "Quintessence_of_Swiftness.png" }
+                    },
+                    masteries: {
+                        points: { offense: 0, defense: 9, utility: 21 },
+                        active: { d1: 2, d2: 2, d3: 2, d5: 3, u2: 3, u3: 3, u5: 3, u7: 3, u8: 1, u9: 1, u10: 7 }
+                    },
+                    tactics: "Mantén la presión de línea solo con amenazar con tu gancho. Usa tu Shurelya para facilitar tus cazadas rápidas."
+                },
+                {
+                    name: "Build 2: AP Rocket Hook",
+                    pros: ["Un solo gancho (Q) borra al ADC rival.", "Gran daño burst en área con la R.", "Divertido de jugar."],
+                    cons: ["Súper caro para el rol de soporte.", "Si fallas el gancho, eres inútil por 20 segundos."],
+                    items: {
+                        start: [{file:"Mana_Charm_item.png", name:"Amuleto de Maná"}, {file:"Health_Potion_item.png", name:"Pociones"}],
+                        core: [{file:"Tear_of_the_Goddess_item.png", name:"Lágrima de la Diosa"}, {file:"Deathfire_Grasp_item.png", name:"DFG"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}],
+                        situational: [{file:"Archangel's_Staff_item_old.png", name:"Bastón del Arcángel"}, {file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: AP plano", file: "Glyph_of_Ability_Power.png" },
+                        quint: { qty: 3, name: "Quintas: AP plano", file: "Quintessence_of_Ability_Power.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 0, utility: 9 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 6, u2: 3, u3: 3, u5: 3 }
+                    },
+                    tactics: "Si logras pescar al tirador enemigo con la activa de la DFG lista, lo desintegrarás de forma directa."
+                },
+                {
+                    name: "Build 3: Mana Shield Tank",
+                    pros: ["Escudo pasivo de maná indestructible.", "Excelente primera línea.", "CDR alto."],
+                    cons: ["Poco daño de ráfaga.", "Baja resistencia mágica inicial."],
+                    items: {
+                        start: [{file:"Ruby_Crystal_item.png", name:"Cristal de Rubí"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Manamune_item.png", name:"Manamune"}, {file:"Frozen_Heart_item.png", name:"Corazón de Hielo"}, {file:"Ninja_Tabi_item.png", name:"Tabi de Ninja"}],
+                        situational: [{file:"Banshee's_Veil_item.png", name:"Velo de la Banshee"}, {file:"Iceborn_Gauntlet_item.png", name:"Guantelete de Hielo"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Armadura", file: "Mark_of_Malice.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: Maná plano", file: "Glyph_of_Focus.png" },
+                        quint: { qty: 3, name: "Quintas: Armadura plana", file: "Quintessence_of_Defense.png" }
+                    },
+                    masteries: {
+                        points: { offense: 0, defense: 21, utility: 9 },
+                        active: { d1: 2, d2: 2, d3: 2, d4: 2, d5: 3, d6: 1, d7: 3, d8: 3, d9: 1, d10: 2, u2: 3, u3: 3, u5: 3 }
+                    },
+                    tactics: "El tamaño de tu escudo pasivo escala con tu maná máximo. Compra objetos con maná para volverte inmortal."
+                }
+            ],
+            katarina: [
+                {
+                    name: "Build 1: Classic AP Burst Assassin",
+                    pros: ["Capacidad de hacer Pentakill instantánea.", "Rotaciones letales por el mapa.", "Gran pokeo con la Q."],
+                    cons: ["Cualquier CC corta tu definitiva de inmediato.", "Fácilmente contrarrestable en fase de líneas."],
+                    items: {
+                        start: [{file:"Boots_of_Speed_item.png", name:"Botas de Velocidad"}, {file:"Health_Potion_item.png", name:"Pociones x4"}],
+                        core: [{file:"Deathfire_Grasp_item.png", name:"DFG"}, {file:"Zhonya's_Hourglass_item.png", name:"Zhonya"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}],
+                        situational: [{file:"Abyssal_Scepter_item.png", name:"Cetro Abisal"}, {file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: AP plano", file: "Glyph_of_Ability_Power.png" },
+                        quint: { qty: 3, name: "Quintas: AP plano", file: "Quintessence_of_Ability_Power.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 6, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Espera a que las habilidades de CC enemigas principales se hayan gastado para saltar en la pelea y arrasar."
+                },
+                {
+                    name: "Build 2: S3 Tankarina (Sunfire & Liandry)",
+                    pros: ["Súper resistente, imposible de matar.", "Gran daño constante por quemadura en área.", "Excelente en teamfights largas."],
+                    cons: ["Poco burst inicial.", "Depende de que la pelea dure más de 5 segundos."],
+                    items: {
+                        start: [{file:"Rejuvenation_Bead_item.png", name:"Perla de Rejuvenecimiento"}, {file:"Health_Potion_item.png", name:"Pociones x5"}],
+                        core: [{file:"Sunfire_Cape_item.png", name:"Capa de Fuego Solar"}, {file:"Liandry's_Torment_item.png", name:"Tormento de Liandry"}, {file:"Mercury's_Treads_item.png", name:"Botas Mercurio"}],
+                        situational: [{file:"Rylai's_Crystal_Scepter_item.png", name:"Cetro de Rylai"}, {file:"Warmog's_Armor_item.png", name:"Warmog"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Vida por nivel", file: "Seal_of_Vitality.png" },
+                        glyph: { qty: 9, name: "Glifos: RM Plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Vel. de Movimiento", file: "Quintessence_of_Swiftness.png" }
+                    },
+                    masteries: {
+                        points: { offense: 9, defense: 21, utility: 0 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, d1: 2, d2: 2, d3: 2, d4: 2, d5: 3, d6: 1, d7: 3, d8: 3, d9: 1, d10: 2 }
+                    },
+                    tactics: "Corre directamente al centro de la pelea y activa tu R. Tu alta resistencia frustrará cualquier intento de foco."
+                },
+                {
+                    name: "Build 3: AD Hybrid Katarina",
+                    pros: ["Trades súper agresivos con la E y autoataques.", "Sustento alto.", "Definitiva escala de manera brutal con AD."],
+                    cons: ["Pierde daño explosivo tardío.", "Costosa."],
+                    items: {
+                        start: [{file:"Doran's_Blade_item.png", name:"Espada Doran"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Hextech_Gunblade_item_HD_old.png", name:"Sablepistola Hextech"}, {file:"The_Bloodthirster_item.png", name:"La Sanguinaria"}, {file:"Ninja_Tabi_item.png", name:"Tabi de Ninja"}],
+                        situational: [{file:"Maw_of_Malmortius_item.png", name:"Fauces de Malmortius"}, {file:"Guardian_Angel_item.png", name:"Ángel Guardián"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Daño de Ataque", file: "Mark_of_Desolation.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: RM plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Daño de Ataque", file: "Quintessence_of_Desolation.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o2: 4, o5: 3, o7: 1, o9: 3, o10: 1, o12: 3, o13: 3, o14: 1, o15: 2, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Tu autoataque golpeará muy fuerte. Alterna habilidades con básicos para rentabilizar tu robo de vida clásico."
+                }
+            ],
+            ryze: [
+                {
+                    name: "Build 1: Classic Mana Tank Ryze",
+                    pros: ["Combina tanque e hipercarry de maná.", "Cooldowns extremadamente bajos.", "Inmortal ante campeones AD."],
+                    cons: ["Rango de habilidades corto.", "Fase de líneas pasiva."],
+                    items: {
+                        start: [{file:"Sapphire_Crystal_item.png", name:"Cristal de Zafiro"}, {file:"Health_Potion_item.png", name:"Pociones x2"}],
+                        core: [{file:"Tear_of_the_Goddess_item.png", name:"Lágrima de la Diosa"}, {file:"Frozen_Heart_item.png", name:"Corazón de Hielo"}, {file:"Mercury's_Treads_item.png", name:"Botas Mercurio"}],
+                        situational: [{file:"Banshee's_Veil_item.png", name:"Velo de la Banshee"}, {file:"Muramana_item.png", name:"Muramana"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: Maná plano", file: "Glyph_of_Focus.png" },
+                        quint: { qty: 3, name: "Quintas: Vel. de Movimiento", file: "Quintessence_of_Swiftness.png" }
+                    },
+                    masteries: {
+                        points: { offense: 0, defense: 9, utility: 21 },
+                        active: { d1: 2, d2: 2, d3: 2, d5: 3, u2: 3, u3: 3, u5: 3, u7: 3, u8: 1, u9: 1, u10: 7 }
+                    },
+                    tactics: "Spamea tus hechizos en secuencia ordenada para optimizar la reducción de enfriamiento pasiva de Ryze."
+                },
+                {
+                    name: "Build 2: Spellvamp Machine Gun",
+                    pros: ["Curaciones colosales.", "Sustento infinito en peleas.", "Dificil de desgastar."],
+                    cons: ["Vulnerable a heridas graves.", "Menos armadura plana inicial."],
+                    items: {
+                        start: [{file:"Sapphire_Crystal_item.png", name:"Cristal de Zafiro"}, {file:"Health_Potion_item.png", name:"Pociones"}],
+                        core: [{file:"Will_of_the_Ancients_item.png", name:"Voluntad de los Antiguos"}, {file:"Rod_of_Ages_item.png", name:"Vara de las Edades"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}],
+                        situational: [{file:"Spirit_Visage_item.png", name:"Rostro Espiritual"}, {file:"Seraph's_Embrace_item_old.png", name:"Abrazo del Serafín"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Vida plana", file: "Seal_of_Vitality.png" },
+                        glyph: { qty: 9, name: "Glifos: RM plana", file: "Glyph_of_Warding.png" },
+                        quint: { qty: 3, name: "Quintas: Spellvamp", file: "Quintessence_of_Vigor.png" }
+                    },
+                    masteries: {
+                        points: { offense: 9, defense: 9, utility: 12 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, d1: 2, d2: 2, d3: 2, d5: 3, u2: 3, u3: 3, u5: 3, u7: 3 }
+                    },
+                    tactics: "Activa tu R junto al libro de succión de hechizo para recuperar toda tu barra de vida en segundos durante las peleas."
+                },
+                {
+                    name: "Build 3: Pure AP Glass Cannon Ryze",
+                    pros: ["Trades extremadamente fuertes.", "Sorpresa garantizada.", "Escala de manera muy rápida."],
+                    cons: ["Poco útil en peleas de largo recorrido.", "Muy frágil."],
+                    items: {
+                        start: [{file:"Doran's_Ring_item.png", name:"Anillo Doran"}, {file:"Health_Potion_item.png", name:"Poción"}],
+                        core: [{file:"Lich_Bane_item.png", name:"Perlición"}, {file:"Rabadon's_Deathcap_item.png", name:"Rabadon"}, {file:"Sorcerer's_Shoes_item.png", name:"Botas Hechicero"}],
+                        situational: [{file:"Nashor's_Tooth_item_old.png", name:"Diente de Nashor"}, {file:"Zhonya's_Hourglass_item.png", name:"Zhonya"}]
+                    },
+                    runes: {
+                        mark: { qty: 9, name: "Marcas: Pen. Mágica", file: "Mark_of_the_Plague.png" },
+                        seal: { qty: 9, name: "Sellos: Armadura", file: "Seal_of_Defense.png" },
+                        glyph: { qty: 9, name: "Glifos: AP por nivel", file: "Glyph_of_Scaling_Ability_Power.png" },
+                        quint: { qty: 3, name: "Quintas: AP Plano", file: "Quintessence_of_Ability_Power.png" }
+                    },
+                    masteries: {
+                        points: { offense: 21, defense: 9, utility: 0 },
+                        active: { o1: 4, o4: 3, o6: 1, o8: 1, o11: 3, o13: 3, o15: 6, d1: 2, d2: 2, d3: 2, d5: 3 }
+                    },
+                    tactics: "Saca partido del AP plano masivo para desgastar de forma violenta con tu combo rápido."
+                }
+            ]
+        };
+
+        let activeChampion = "yi";
+        let activeBuildIndex = 0;
+
+        function renderSidebar() {
+            const container = document.getElementById("champ-list-container");
+            container.innerHTML = "";
+            allChampions.forEach(c => {
+                const btn = document.createElement("button");
+                btn.className = `champ-btn ${c.id === activeChampion ? "active" : ""}`;
+                btn.id = `btn-${c.id}`;
+                btn.onclick = () => selectChampion(c.id);
+                
+                // Aplicar imagen de fondo inline con CSS dinámico (Splash Arts)
+                btn.style.backgroundImage = `linear-gradient(rgba(15,30,51,0.85), rgba(15,30,51,0.85)), url('${wiki}${c.splash}')`;
+                btn.style.backgroundSize = "cover";
+                btn.style.backgroundPosition = c.align;
+
+                btn.innerHTML = `<span>${c.name} ${c.placeholder ? '<small style="color:var(--accent-teal); font-size: 0.6rem;">(Pronto)</small>' : ''}</span>`;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectChampion(id) {
+            const champ = allChampions.find(c => c.id === id);
+            if (champ && champ.placeholder) {
+                alert(`¡Hola, invocador! ${champ.name} está confirmado en el roster clásico, pero nuestro equipo está actualmente testeando sus tres builds en el servidor beta. ¡Elige a Yi, Kassadin, Jax, Blitzcrank, Katarina o Ryze por el momento!`);
+                return;
+            }
+
+            activeChampion = id;
+            activeBuildIndex = 0;
+            
+            document.querySelectorAll(".champ-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(`btn-${id}`).classList.add("active");
+
+            loadChampionData();
+        }
+
+        function loadChampionData() {
+            const champ = allChampions.find(c => c.id === activeChampion);
+            document.getElementById("champ-display-name").innerText = champ.name;
+            
+            // Centrado de imagen inteligente basado en su alineación predefinida
+            const header = document.getElementById("build-header-bg");
+            header.style.backgroundImage = `url('${wiki}${champ.splash}')`;
+            header.style.backgroundPosition = champ.align;
+
+            const tabsContainer = document.getElementById("build-tabs-container");
+            tabsContainer.innerHTML = "";
+            
+            const champBuilds = buildDatabase[activeChampion];
+            champBuilds.forEach((b, index) => {
+                const tab = document.createElement("div");
+                tab.className = `build-tab ${index === activeBuildIndex ? "active" : ""}`;
+                tab.innerText = b.name.split(":")[0] + ": " + b.name.split(":")[1];
+                tab.onclick = () => {
+                    activeBuildIndex = index;
+                    document.querySelectorAll(".build-tab").forEach((t, i) => {
+                        t.classList.toggle("active", i === index);
+                    });
+                    renderBuildDetails();
+                };
+                tabsContainer.appendChild(tab);
+            });
+
+            renderBuildDetails();
+        }
+
+        // EMULADOR INTERACTIVO DE MAESTRÍAS 6X4 (Idéntico a la imagen de Reddit)
+        function generateGridMasteriesHtml(layout, activeBuildMasteries) {
+            return layout.map(node => {
+                if (!node) {
+                    // Si el espacio está vacío en el árbol de Riot, renderizamos un hueco invisible para mantener la cuadrícula exacta
+                    return `<div class="mastery-node-classic empty-slot"></div>`;
+                }
+
+                const assignedPoints = activeBuildMasteries[node.id] || 0;
+                const isActive = assignedPoints > 0;
+                const isMaxed = assignedPoints === node.max;
+
+                return `
+                    <div class="mastery-node-classic ${isActive ? 'active' : ''} ${isMaxed ? 'maxed' : ''}" 
+                         style="background-image: url('${wiki}${node.icon}')" 
+                         title="${node.name} (${assignedPoints}/${node.max})">
+                        ${isActive ? `<span class="points-badge">${assignedPoints}/${node.max}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBuildDetails() {
+            const build = buildDatabase[activeChampion][activeBuildIndex];
+            const container = document.getElementById("build-details-area");
+
+            const getItemsHtml = (arr) => arr.map(i => `
+                <div class="item-card">
+                    <img class="item-icon" src="${wiki}${i.file}" alt="${i.name}" title="${i.name}" onerror="this.src='${wiki}Unknown_item.png'">
+                    <div>${i.name}</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="pros-cons">
+                    <div class="pro-box">
+                        <h4 style="color:var(--green); margin:0 0 8px 0; text-transform:uppercase;">Pros</h4>
+                        <ul style="margin:0; padding-left:20px; font-size:0.9rem; color:var(--text-muted)">
+                            ${build.pros.map(p => `<li>${p}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="con-box">
+                        <h4 style="color:var(--red); margin:0 0 8px 0; text-transform:uppercase;">Contras</h4>
+                        <ul style="margin:0; padding-left:20px; font-size:0.9rem; color:var(--text-muted)">
+                            ${build.cons.map(c => `<li>${c}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section-title">Ruta de Objetos Retro</div>
+                <div class="item-category-title">Objetos Iniciales</div>
+                <div class="item-row">${getItemsHtml(build.items.start)}</div>
+                <div class="item-category-title">Núcleo de la Build (Core Items)</div>
+                <div class="item-row">${getItemsHtml(build.items.core)}</div>
+                <div class="item-category-title">Situacionales / Opciones Tardías</div>
+                <div class="item-row">${getItemsHtml(build.items.situational)}</div>
+
+                <div class="section-title">Página de Runas Clásicas (Visual)</div>
+                <div class="runes-grid">
+                    <div class="rune-card">
+                        <img class="rune-img" src="${wiki}${build.runes.mark.file}" alt="Rojos" onerror="this.src='${wiki}Mark_of_Malice.png'">
+                        <div class="rune-details">
+                            <h5>${build.runes.mark.qty}x ${build.runes.mark.name.split(':')[1]}</h5>
+                            <p>${build.runes.mark.name.split(':')[0]}</p>
+                        </div>
+                    </div>
+                    <div class="rune-card">
+                        <img class="rune-img" src="${wiki}${build.runes.seal.file}" alt="Amarillos" onerror="this.src='${wiki}Seal_of_Defense.png'">
+                        <div class="rune-details">
+                            <h5>${build.runes.seal.qty}x ${build.runes.seal.name.split(':')[1]}</h5>
+                            <p>${build.runes.seal.name.split(':')[0]}</p>
+                        </div>
+                    </div>
+                    <div class="rune-card">
+                        <img class="rune-img" src="${wiki}${build.runes.glyph.file}" alt="Azules" onerror="this.src='${wiki}Glyph_of_Warding.png'">
+                        <div class="rune-details">
+                            <h5>${build.runes.glyph.qty}x ${build.runes.glyph.name.split(':')[1]}</h5>
+                            <p>${build.runes.glyph.name.split(':')[0]}</p>
+                        </div>
+                    </div>
+                    <div class="rune-card">
+                        <img class="rune-img" src="${wiki}${build.runes.quint.file}" alt="Quintas" onerror="this.src='${wiki}Quintessence_of_Ability_Power.png'">
+                        <div class="rune-details">
+                            <h5>${build.runes.quint.qty}x ${build.runes.quint.name.split(':')[1]}</h5>
+                            <p>${build.runes.quint.name.split(':')[0]}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">Árbol de Maestrías Clásico (30 Puntos Totales)</div>
+                <div class="mastery-trees">
+                    <!-- ÁRBOL OFENSIVO -->
+                    <div class="mastery-tree offense">
+                        <h4>Ofensa</h4>
+                        <div class="mastery-points" style="color: var(--red);">${build.masteries.points.offense}</div>
+                        <div class="mastery-grid-6x4">
+                            ${generateGridMasteriesHtml(offenseLayout, build.masteries.active)}
+                        </div>
+                    </div>
+
+                    <!-- ÁRBOL DEFENSIVO -->
+                    <div class="mastery-tree defense">
+                        <h4>Defensa</h4>
+                        <div class="mastery-points" style="color: #5aa1ff;">${build.masteries.points.defense}</div>
+                        <div class="mastery-grid-6x4">
+                            ${generateGridMasteriesHtml(defenseLayout, build.masteries.active)}
+                        </div>
+                    </div>
+
+                    <!-- ÁRBOL DE UTILIDAD -->
+                    <div class="mastery-tree utility">
+                        <h4>Utilidad</h4>
+                        <div class="mastery-points" style="color: var(--green);">${build.masteries.points.utility}</div>
+                        <div class="mastery-grid-6x4">
+                            ${generateGridMasteriesHtml(utilityLayout, build.masteries.active)}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="classic-mechanic">
+                    <strong>💡 Estrategia de Combate Season 3:</strong> ${build.tactics}
+                </div>
+            `;
+        }
+
+        // INICIALIZACIÓN
+        renderSidebar();
+        loadChampionData();
+    </script>
+</body>
+</html>
